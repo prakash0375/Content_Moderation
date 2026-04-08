@@ -9,4 +9,4 @@ def grade_task2(action: Action, correct_label: str) -> Reward:
         reward = 1.0 * confidence
         return Reward(value=reward, reason="correct with confidence")
     else:
-        return Reward(value=-1.0, reason="incorrect decision")
+        return Reward(value=-0.0, reason="incorrect decision")

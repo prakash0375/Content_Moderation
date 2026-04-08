@@ -1,3 +1,4 @@
+
 # Content Moderation
 This project is a small simulation of how content moderation works on social media platforms.
 
@@ -92,3 +93,14 @@ Interested in building real-world systems using ML and backend engineering
 
 # Final thought
 This project is my attempt to move beyond theory and build something that reflects real-world problems, especially in areas like trust & safety.
+
+
+title: Content Moderation
+emoji: 🏃
+colorFrom: purple
+colorTo: yellow
+sdk: docker
+pinned: false
+license: mit
+short_description: A simple environment for testing content moderation decision
+

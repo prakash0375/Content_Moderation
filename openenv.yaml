@@ -1,3 +1,7 @@
-name: Content_Moderation
-description: A simple RL environment for content moderation decisions
-entrypoint: app.py
+name: content-moderation-env
+entry_point: environment.env:ContentModerationEnv
+
+tasks:
+  - name: task1
+  - name: task2
+  - name: task3

@@ -1,7 +1,6 @@
 import random
-
 from .dataset import get_task1_posts, get_task2_posts, get_task3_threads
-from .models import Observation, Action, Reward, StepResult, ModerationAction
+from .models import Observation, Action, StepResult, ModerationAction
 from .graders.grader1 import grade_task1
 from .graders.grader2 import grade_task2
 from .graders.grader3 import grade_task3
@@ -11,13 +10,12 @@ class ContentModerationEnv:
     def __init__(self, task_id: int = 1):
         self.task_id = task_id
         self.data = []
-        self.current_index = 0
-        self.current_item = None
+        self.current = None
         self.history = []
+        self.index = 0
+        self._load()
 
-        self._load_data()
-
-    def _load_data(self):
+    def _load(self):
         if self.task_id == 1:
             self.data = get_task1_posts()
         elif self.task_id == 2:
@@ -26,56 +24,39 @@ class ContentModerationEnv:
             self.data = get_task3_threads()
 
     def reset(self):
-        self.current_index = 0
         self.history = []
+        self.index = 0
 
-        if self.task_id in [1, 2]:
-            self.current_item = random.choice(self.data)
+        self.current = random.choice(self.data)
 
-            return Observation(
-                post=self.current_item["post"],
-                available_actions=[
-                    ModerationAction.APPROVE,
-                    ModerationAction.REMOVE,
-                    ModerationAction.FLAG,
-                ],
-            )
-
+        if self.task_id == 3:
+            post = self.current["thread"][0]
         else:
-            self.current_item = random.choice(self.data)
-            first_post = self.current_item["thread"][0]
+            post = self.current["post"]
 
-            return Observation(
-                post=first_post,
-                available_actions=[
-                    ModerationAction.APPROVE,
-                    ModerationAction.REMOVE,
-                    ModerationAction.FLAG,
-                ],
-            )
+        return Observation(
+            post=post,
+            available_actions=[ModerationAction.APPROVE, ModerationAction.REMOVE, ModerationAction.FLAG_FOR_REVIEW, ModerationAction.REDUCE_DISTRIBUTION],
+        )
 
     def step(self, action: Action) -> StepResult:
+
         if self.task_id == 1:
-            correct = self.current_item["label"]
-            reward = grade_task1(action, correct)
+            reward = grade_task1(action, self.current["label"])
+            done = True
 
         elif self.task_id == 2:
-            correct = self.current_item["label"]
-            reward = grade_task2(action, correct)
+            reward = grade_task2(action, self.current["label"])
+            done = True
 
         else:
-            idx = len(self.history)
-            correct = self.current_item["labels"][idx]
+            correct = self.current["labels"][self.index]
+            reward = grade_task3(action, correct, {"previous": self.history})
 
-            reward = grade_task3(
-                action,
-                correct,
-                context={"previous": self.history},
-            )
+            self.history.append(action.action_type.value)
+            self.index += 1
 
-        self.history.append(action.action_type.value)
-
-        done = True if self.task_id in [1, 2] else len(self.history) >= len(self.current_item["thread"])
+            done = self.index >= len(self.current["thread"])
 
         return StepResult(
             reward=reward,
@@ -84,7 +65,4 @@ class ContentModerationEnv:
         )
 
     def state(self):
-        return {
-            "task_id": self.task_id,
-            "history": self.history,
-        }
+        return {"task_id": self.task_id, "history": self.history}

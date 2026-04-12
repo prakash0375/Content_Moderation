@@ -1,35 +1,35 @@
-# models.py
 from enum import Enum
 from typing import List, Optional
 from pydantic import BaseModel
 
-# actions that moderator can take
+
 class ModerationAction(str, Enum):
     APPROVE = "approve"
     REMOVE = "remove"
-    FLAG = "flag"
+    FLAG_FOR_REVIEW = "flag_for_review"
+    REDUCE_DISTRIBUTION = "reduce_distribution"
 
-# input action from agent
+
 class Action(BaseModel):
     action_type: ModerationAction
-    confidence: Optional[float] = None  # used in advanced tasks
+    confidence: Optional[float] = 0.5
 
-# single post structure
+
 class Post(BaseModel):
     post_id: int
     text: str
 
-# observation given to agent
+
 class Observation(BaseModel):
     post: Post
     available_actions: List[ModerationAction]
 
-# reward returned after action
+
 class Reward(BaseModel):
     value: float
     reason: str
 
-# step result (what env returns)
+
 class StepResult(BaseModel):
     reward: Reward
     done: bool

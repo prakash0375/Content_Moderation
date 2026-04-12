@@ -1,12 +1,13 @@
 from ..models import Action, Reward
 
+
 def grade_task3(action: Action, correct_label: str, context: dict) -> Reward:
+    predicted = action.action_type.value
+    history = context.get("previous", [])
 
-    previous_decisions = context.get("previous", [])
-    is_correct = action.action_type.value == correct_label
+    if predicted == correct_label:
+        bonus = 0.1 if predicted in history else 0.0
+        return Reward(value=min(1.0, 1.0 + bonus), reason="correct_with_context")
 
-    if not is_correct:
-        penalty = max(0.0, 1.0*len(previous_decisions))
-        return Reward(value=penalty, reason="wrong with context penalty")
-
-    return Reward(value=0.0, reason="correct in context")
+    penalty = min(1.0, 0.2 * len(history))
+    return Reward(value=max(0.0, 1.0 - penalty), reason="incorrect")

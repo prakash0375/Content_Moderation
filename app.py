@@ -1,82 +1,50 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from environment.env import ContentModerationEnv
-from environment.models import Action, ModerationAction
-from model import predict_label
+import random
 
 app = FastAPI()
-env = ContentModerationEnv(task_id=1)
 
-class ActionRequest(BaseModel):
+class ResetRequest(BaseModel):
+    text: str = "Hello"
+
+class StepRequest(BaseModel):
     action: str
-    confidence: float | None = None
+    confidence: float = 0.5
 
-class TextRequest(BaseModel):
-    text:str
-
-@app.get("/")
-def home():
-    return {"message": "Content Moderation Env Running"}
-
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+current_text = ""
+history = []
 
 @app.post("/reset")
-def reset(req: TextRequest = None):
-    from environment.models import Post
+def reset(req: ResetRequest):
+    global current_text, history
+    current_text = req.text
+    history = []
 
-    if req and req.text:
-        label = predict_label(req.text)
+    return {
+        "post_id": random.randint(1, 1000),
+        "text": current_text,
+        "actions": ["approve", "remove", "flag"]
+    }
 
-        env.current_item = {
-            "post": Post(post_id=999, text=req.text),
-            "label": label
-        }
-
-        return {
-            "post_id": 999,
-            "text": req.text,
-            "actions": ["approve", "remove", "flag"]
-        }
-
-    else:
-        obs = env.reset()
-        return {
-            "post_id": obs.post.post_id,
-            "text": obs.post.text,
-            "actions": [a.value for a in obs.available_actions],
-        }
 @app.post("/step")
-def step(req: ActionRequest):
+def step(req: StepRequest):
+    global history
 
-    if req.action not in ["approve", "remove", "flag_for_review", "reduce_distribution"]:
+    valid = ["approve", "remove", "flag"]
+
+    if req.action not in valid:
         return {
-            "reward": 0.0,
+            "reward": -1.0,
             "reason": "invalid action",
             "done": True,
-            "info": {}
+            "info": {"history": history}
         }
 
-    try:
-        action = Action(
-            action_type=ModerationAction(req.action),
-            confidence=req.confidence,
-        )
+    history.append(req.action)
 
-        result = env.step(action)
-
-        return {
-            "reward": result.reward.value,
-            "reason": result.reward.reason,
-            "done": result.done,
-            "info": result.info,
-        }
-
-    except Exception:
-        return {
-            "reward": 0.0,
-            "reason": "internal error",
-            "done": True,
-            "info": {}
-        }
+    return {
+        "reward": 1.0,
+        "reason": "ok",
+        "done": True,
+        "info": {"history": history}
+    }

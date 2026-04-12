@@ -50,12 +50,8 @@ def reset(req: TextRequest = None):
 
 @app.post("/step")
 def step(req: ActionRequest):
-    try:
-        action = Action(
-            action_type=ModerationAction(req.action),
-            confidence=req.confidence,
-        )
-    except Exception:
+
+    if req.action not in ["approve", "remove", "flag_for_review", "reduce_distribution"]:
         return {
             "reward": 0.0,
             "reason": "invalid action",
@@ -64,6 +60,11 @@ def step(req: ActionRequest):
         }
 
     try:
+        action = Action(
+            action_type=ModerationAction(req.action),
+            confidence=req.confidence,
+        )
+
         result = env.step(action)
 
         return {

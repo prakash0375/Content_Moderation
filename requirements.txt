@@ -3,5 +3,5 @@ uvicorn
 pydantic
 transformers
 torch
-openai
-google-genai
+setuptools
+wheel

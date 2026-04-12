@@ -1,7 +1,0 @@
-name: content-moderation-env
-entry_point: environment.env:ContentModerationEnv
-
-tasks:
-  - name: task1
-  - name: task2
-  - name: task3

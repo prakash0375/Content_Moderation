@@ -47,7 +47,6 @@ def reset(req: TextRequest = None):
             "text": obs.post.text,
             "actions": [a.value for a in obs.available_actions],
         }
-
 @app.post("/step")
 def step(req: ActionRequest):
 

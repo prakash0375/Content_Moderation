@@ -1,7 +1,2 @@
 fastapi
 uvicorn
-pydantic
-transformers
-torch
-setuptools
-wheel

@@ -1,23 +1,21 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, Request
 import random
 
 app = FastAPI()
 
-class ResetRequest(BaseModel):
-    text: str = "Hello"
-
-class StepRequest(BaseModel):
-    action: str
-    confidence: float = 0.5
-
 current_text = ""
 history = []
 
+@app.get("/")
+def home():
+    return {"status": "running"}
+
 @app.post("/reset")
-def reset(req: ResetRequest):
+async def reset(req: Request):
     global current_text, history
-    current_text = req.text
+
+    data = await req.json()
+    current_text = data.get("text", "Hello")
     history = []
 
     return {
@@ -27,12 +25,16 @@ def reset(req: ResetRequest):
     }
 
 @app.post("/step")
-def step(req: StepRequest):
+async def step(req: Request):
     global history
 
-    valid = ["approve", "remove", "flag"]
+    data = await req.json()
+    action = data.get("action", "")
+    confidence = data.get("confidence", 0.5)
 
-    if req.action not in valid:
+    valid_actions = ["approve", "remove", "flag"]
+
+    if action not in valid_actions:
         return {
             "reward": -1.0,
             "reason": "invalid action",
@@ -40,7 +42,7 @@ def step(req: StepRequest):
             "info": {"history": history}
         }
 
-    history.append(req.action)
+    history.append(action)
 
     return {
         "reward": 1.0,

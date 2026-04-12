@@ -1,10 +1,7 @@
 [project]
-name = "content-moderation-env"
+name = "content_moderation"
 version = "1.0.0"
-description = "RL environment for content moderation with tiered actions"
-authors = [
-    { name = "Prakash Raj" }
-]
+description = "Content moderation environment"
 
 dependencies = [
     "fastapi",
@@ -15,6 +12,9 @@ dependencies = [
     "google-genai"
 ]
 
+[tool.setuptools]
+packages = ["environment"]
+
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools"]
 build-backend = "setuptools.build_meta"

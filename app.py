@@ -50,16 +50,33 @@ def reset(req: TextRequest = None):
 
 @app.post("/step")
 def step(req: ActionRequest):
-    action = Action(
-        action_type=ModerationAction(req.action),
-        confidence=req.confidence,
-    )
+    try:
+        action = Action(
+            action_type=ModerationAction(req.action),
+            confidence=req.confidence,
+        )
+    except Exception:
+        return {
+            "reward": 0.0,
+            "reason": "invalid action",
+            "done": True,
+            "info": {}
+        }
 
-    result = env.step(action)
+    try:
+        result = env.step(action)
 
-    return {
-        "reward": result.reward.value,
-        "reason": result.reward.reason,
-        "done": result.done,
-        "info": result.info,
-    }
+        return {
+            "reward": result.reward.value,
+            "reason": result.reward.reason,
+            "done": result.done,
+            "info": result.info,
+        }
+
+    except Exception:
+        return {
+            "reward": 0.0,
+            "reason": "internal error",
+            "done": True,
+            "info": {}
+        }
